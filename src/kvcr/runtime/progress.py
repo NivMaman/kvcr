@@ -23,6 +23,7 @@ from nixl import nixl_agent, nixl_agent_config, nixlRemoteDisconnectError
 
 from .. import _nvtx
 from ..types import BlockKey, OpEntryResult, OpEntryStatus, Reason, RegionDescriptor
+from .numa import log_numa_alignment
 
 logger = logging.getLogger(__name__)
 _SUCCESS_RESULT = OpEntryResult(OpEntryStatus.SUCCESS)
@@ -835,6 +836,10 @@ class _KVCRProgress:
                     mem_type=region.mem_type,
                 )
             )
+        # Sample after registration: RDMA registration faults the pages in.
+        log_numa_alignment(
+            chain.from_iterable(regions.values() for regions in self._memory_regions)
+        )
         self.prepare_memory("", self._memory_regions)
         self.prepare_memory(self.nixl_agent_name, self._memory_regions)
 
